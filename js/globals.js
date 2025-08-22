@@ -23,15 +23,17 @@ const boundsUI = {
         // const testData = JSON.parse(jsonString);
         // console.dir(testData);
         // return testData;
-        this.data = JSON.parse(jsonString);
-        // clumsy place to set UI values in index.html -> make this more independent!
-        outerBounds.value = this.data.outer;
-        centeredBounds.value = this.data.centered;
-        path.value = this.data.path;
-        handleDisp.value = this.data.handleDisp;
-        handleSize.value = this.data.handleSize;
-        average.value = this.data.average;
-        // document.getElementById('average').value = this.data.average;
+        if (this.jsonString) {
+            this.data = JSON.parse(jsonString);
+            // clumsy place to set UI values in index.html -> make this more independent!
+            outerBounds.value = this.data.outer;
+            centeredBounds.value = this.data.centered;
+            path.value = this.data.path;
+            handleDisp.value = this.data.handleDisp;
+            handleSize.value = this.data.handleSize;
+            average.value = this.data.average;
+            // document.getElementById('average').value = this.data.average;
+        }
         return this;
     }
 }
