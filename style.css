@@ -1,0 +1,55 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    /* font-family:Arial, Helvetica, sans-serif; */
+    font-family: system-ui, Roboto, sans-serif;
+    font-size: medium;
+}
+
+body {
+    background-color: midnightblue;
+    color: whitesmoke;
+    padding: 10px;
+    text-align: center;
+}
+
+#container {
+    border: 5px red;
+    background-color: rgb(7, 68, 88);
+    display: flex;
+}
+
+fieldset {
+    background-color: red;
+    margin: 5px;
+    padding: 5px;
+    border: 2px solid whitesmoke;
+    box-shadow: 5px solid outset black;
+    border-radius: .5em;
+    legend {
+        background-color: red;
+        border-radius: .5em;
+        padding: 5px;
+    }
+}
+
+
+article {
+    background-color: brown;
+    color: whitesmoke;
+}
+
+#myCanvas {
+    margin-top: 1em;
+    /* padding: 1em; */
+    background-color: rgb(190, 135, 135);
+    border: 5px solid black;
+    width: 800px;
+    height: 600px;
+}
+
+#controls {
+    display: flex;
+    padding: 10px;
+}

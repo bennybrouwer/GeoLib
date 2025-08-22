@@ -1,0 +1,21 @@
+    <fieldset id="sliders1">
+        <legend>Some Slider Examples</legend>
+        <!-- use related variables in globals.js -->
+        <label for="gizmoSize">Gizmo Size:</label>
+        <input
+            id="gizmoSize"
+            type="range"
+            min="0"
+            max="10"
+            step="1"
+            oninput="updateGizmoSize(this.value)"
+        />
+        <script>
+            function updateGizmoSize(value) {
+                gizmoSize = value;
+                // redraw(spreadFactor, count);
+                // bounds.draw(ctx);
+                refresh();
+            }
+        </script>
+    </fieldset>

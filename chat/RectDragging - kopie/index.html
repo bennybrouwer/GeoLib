@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rectangle Coordinates</title>
+</head>
+
+<body>
+    <canvas id="myCanvas" width="600" height="500" style="border:1px solid black;"></canvas>
+
+    <script>
+        const canvas = document.getElementById('myCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const HANDLE_SIZE = 8; // size of anchor squares
+
+        const rectangles = [
+            { x: 100, y: 100, width: 150, height: 120, color: 'lightblue' },
+            { x: 200, y: 200, width: 150, height: 120, color: 'orange' },
+            { x: 300, y: 300, width: 150, height: 120, color: 'pink' }
+        ];
+
+        let hoveredRect = null;
+
+        let draggingRect = null;
+        let resizingRect = null;
+        let resizingHandle = null;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        // Helper: Draw rectangle with handles
+        function drawRectangles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            rectangles.forEach(rect => {
+                // Draw rectangle
+                ctx.fillStyle = rect.color;
+                ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+
+                // Only draw handles if this rect is hovered!
+                if (rect === hoveredRect) {
+                    ctx.fillStyle = 'black';
+                    getHandles(rect).forEach(handle => {
+                        ctx.fillRect(handle.x, handle.y, HANDLE_SIZE, HANDLE_SIZE);
+                    });
+                }
+            });
+        }
+
+        // Helper: Get handle positions
+        function getHandles(rect) {
+            const halfSize = HANDLE_SIZE / 2;
+            return [
+                { name: 'top-left', x: rect.x - halfSize, y: rect.y - halfSize },
+                { name: 'top-middle', x: rect.x + rect.width / 2 - halfSize, y: rect.y - halfSize },
+                { name: 'top-right', x: rect.x + rect.width - halfSize, y: rect.y - halfSize },
+                { name: 'right-middle', x: rect.x + rect.width - halfSize, y: rect.y + rect.height / 2 - halfSize },
+                { name: 'bottom-right', x: rect.x + rect.width - halfSize, y: rect.y + rect.height - halfSize },
+                { name: 'bottom-middle', x: rect.x + rect.width / 2 - halfSize, y: rect.y + rect.height - halfSize },
+                { name: 'bottom-left', x: rect.x - halfSize, y: rect.y + rect.height - halfSize },
+                { name: 'left-middle', x: rect.x - halfSize, y: rect.y + rect.height / 2 - halfSize }
+            ];
+        }
+
+        // Helper: Get mouse position
+        function getMousePos(evt) {
+            const rectCanvas = canvas.getBoundingClientRect();
+            return {
+                x: evt.clientX - rectCanvas.left,
+                y: evt.clientY - rectCanvas.top
+            };
+        }
+
+        // Helper: Check if mouse is inside handle
+        function isInsideHandle(pos, handle) {
+            return pos.x >= handle.x && pos.x <= handle.x + HANDLE_SIZE &&
+                pos.y >= handle.y && pos.y <= handle.y + HANDLE_SIZE;
+        }
+
+        // Helper: Check if mouse is inside rectangle
+        function isInsideRect(pos, rect) {
+            return pos.x >= rect.x && pos.x <= rect.x + rect.width &&
+                pos.y >= rect.y && pos.y <= rect.y + rect.height;
+        }
+
+        // Mouse down
+        canvas.addEventListener('mousedown', function (evt) {
+            const mousePos = getMousePos(evt);
+
+            rectangles.forEach(rect => {
+                // Check handles first
+                getHandles(rect).forEach(handle => {
+                    if (isInsideHandle(mousePos, handle)) {
+                        resizingRect = rect;
+                        resizingHandle = handle.name;
+                        console.log('Started resizing:', handle.name);
+                    }
+                });
+
+                // Check body if not resizing
+                if (!resizingRect && isInsideRect(mousePos, rect)) {
+                    draggingRect = rect;
+                    offsetX = mousePos.x - rect.x;
+                    offsetY = mousePos.y - rect.y;
+                    console.log('Started dragging');
+                }
+            });
+        });
+
+        // Mouse move
+        canvas.addEventListener('mousemove', function (evt) {
+            const mousePos = getMousePos(evt);
+            let hovering = false;
+            hoveredRect = null; // Reset
+
+            rectangles.forEach(rect => {
+                getHandles(rect).forEach(handle => {
+                    if (isInsideHandle(mousePos, handle)) {
+                        canvas.style.cursor = getCursorForHandle(handle.name);
+                        hovering = true;
+                        hoveredRect = rect;
+                    }
+                });
+
+                if (!hovering && isInsideRect(mousePos, rect)) {
+                    canvas.style.cursor = 'move';
+                    hovering = true;
+                    hoveredRect = rect;
+                }
+            });
+
+            if (!hovering) {
+                canvas.style.cursor = 'default';
+            }
+
+            // Move/Resize logic
+            if (resizingRect) {
+                resizeRectangle(resizingRect, resizingHandle, mousePos);
+                drawRectangles();
+            } else if (draggingRect) {
+                draggingRect.x = mousePos.x - offsetX;
+                draggingRect.y = mousePos.y - offsetY;
+                drawRectangles();
+            } else {
+                drawRectangles(); // <- Redraw anyway because hover state might change
+            }
+        });
+
+
+        // Mouse up
+        canvas.addEventListener('mouseup', function (evt) {
+            draggingRect = null;
+            resizingRect = null;
+            resizingHandle = null;
+        });
+
+        // Mouse leave (in case user drags outside canvas)
+        canvas.addEventListener('mouseleave', function (evt) {
+            draggingRect = null;
+            resizingRect = null;
+            resizingHandle = null;
+        });
+
+        // Handle resizing based on handle name
+        function resizeRectangle(rect, handleName, mousePos) {
+            switch (handleName) {
+                case 'top-left':
+                    rect.width += rect.x - mousePos.x;
+                    rect.height += rect.y - mousePos.y;
+                    rect.x = mousePos.x;
+                    rect.y = mousePos.y;
+                    break;
+                case 'top-middle':
+                    rect.height += rect.y - mousePos.y;
+                    rect.y = mousePos.y;
+                    break;
+                case 'top-right':
+                    rect.width = mousePos.x - rect.x;
+                    rect.height += rect.y - mousePos.y;
+                    rect.y = mousePos.y;
+                    break;
+                case 'right-middle':
+                    rect.width = mousePos.x - rect.x;
+                    break;
+                case 'bottom-right':
+                    rect.width = mousePos.x - rect.x;
+                    rect.height = mousePos.y - rect.y;
+                    break;
+                case 'bottom-middle':
+                    rect.height = mousePos.y - rect.y;
+                    break;
+                case 'bottom-left':
+                    rect.width += rect.x - mousePos.x;
+                    rect.height = mousePos.y - rect.y;
+                    rect.x = mousePos.x;
+                    break;
+                case 'left-middle':
+                    rect.width += rect.x - mousePos.x;
+                    rect.x = mousePos.x;
+                    break;
+            }
+        }
+
+        // Mouse move for cursor styling
+        canvas.addEventListener('mousemove', function (evt) {
+            const mousePos = getMousePos(evt);
+            let hovering = false;
+
+            rectangles.forEach(rect => {
+                getHandles(rect).forEach(handle => {
+                    if (isInsideHandle(mousePos, handle)) {
+                        canvas.style.cursor = getCursorForHandle(handle.name);
+                        hovering = true;
+                    }
+                });
+
+                if (!hovering && isInsideRect(mousePos, rect)) {
+                    canvas.style.cursor = 'move';
+                    hovering = true;
+                }
+            });
+
+            if (!hovering) {
+                canvas.style.cursor = 'default';
+            }
+
+            // If actually dragging/resizing, move the object
+            if (resizingRect) {
+                resizeRectangle(resizingRect, resizingHandle, mousePos);
+                drawRectangles();
+            } else if (draggingRect) {
+                draggingRect.x = mousePos.x - offsetX;
+                draggingRect.y = mousePos.y - offsetY;
+                drawRectangles();
+            }
+        });
+
+        // Decide cursor style based on handle name
+        function getCursorForHandle(handleName) {
+            switch (handleName) {
+                case 'top-left':
+                case 'bottom-right':
+                    return 'nwse-resize';
+                case 'top-right':
+                case 'bottom-left':
+                    return 'nesw-resize';
+                case 'top-middle':
+                case 'bottom-middle':
+                    return 'ns-resize';
+                case 'left-middle':
+                case 'right-middle':
+                    return 'ew-resize';
+                default:
+                    return 'default';
+            }
+        }
+
+        drawRectangles();
+    </script>
+</body>
+
+</html>

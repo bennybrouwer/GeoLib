@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rectangle Coordinates</title>
+</head>
+
+<body>
+    <canvas id="myCanvas" width="600" height="500" style="border:1px solid black;"></canvas>
+
+    <script>
+        class Mouse {
+            
+        }
+        const canvas = document.getElementById('myCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const rectangles = [
+            { x: 100, y: 100, width: 150, height: 120, color: 'lightblue' },
+            { x: 200, y: 200, width: 150, height: 120, color: 'orange' },
+            { x: 300, y: 300, width: 150, height: 120, color: 'pink' }
+        ];
+
+        const examples = [];
+
+        let hoveredRect = null;
+        let draggingRect = null;
+        let resizingRect = null;
+        // let resizingGizmo = null;
+
+        let offsetX = 0;
+        let offsetY = 0;
+
+    </script>
+
+    <script src="Gizmo.js"></script>
+
+    <script>
+        // Helper: Draw rectangle with gizmos
+        function drawRectangles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            examples.forEach(rect => {
+                console.log('Drawing: ', rect);
+                // Draw rectangle
+                ctx.fillStyle = rect.color;
+                ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+
+                // Only draw gizmos if this rect is hovered:
+                if (rect === hoveredRect) {
+                    ctx.fillStyle = 'black';
+                    rect.gizmos.forEach(gizmo => {
+                        ctx.fillRect(gizmo.x, gizmo.y, GIZMO_SIZE, GIZMO_SIZE);
+                        gizmo.draw(ctx);
+                    });
+                }
+            });
+        }
+
+        for (let r of rectangles) {
+            examples.push(new GizmoMatrix(r));
+        }
+        console.dir(examples[0]);
+        drawRectangles();
+
+
+        // Helper: Get gizmo positions
+        // function getGizmos(rect) {
+        //     // calculated centers
+        //     const halfWidth = rect.width / 2;
+        //     const halfHeight = rect.height / 2;
+        //     const rectX = rect.x - GIZMO_SIZE / 2;
+        //     const rectY = rect.y - GIZMO_SIZE / 2;
+        //     return [
+        //         { name: 'top-left', x: rectX, y: rectY },
+        //         { name: 'top-middle', x: rectX + halfWidth, y: rectY },
+        //         { name: 'top-right', x: rectX + rect.width, y: rectY },
+        //         { name: 'left-middle', x: rectX, y: rectY + halfHeight},
+        //         { name: 'middle-middle', x: rectX + halfWidth, y: rectY + halfHeight},
+        //         { name: 'right-middle', x: rectX + rect.width, y: rectY + halfHeight},
+        //         { name: 'bottom-left', x: rectX, y: rectY + rect.height },
+        //         { name: 'bottom-middle', x: rectX + halfWidth, y: rectY + rect.height },
+        //         { name: 'bottom-right', x: rectX + rect.width, y: rectY + rect.height },
+        //     ];
+        // }
+
+        // // Helper: Check if mouse is inside gizmo
+        // function isInsideGizmo(pos, gizmo) {
+        //     return pos.x >= gizmo.x && pos.x <= gizmo.x + GIZMO_SIZE &&
+        //         pos.y >= gizmo.y && pos.y <= gizmo.y + GIZMO_SIZE;
+        // }
+
+        // // Helper: Check if mouse is inside rectangle
+        // function isInsideRect(pos, rect) {
+        //     return pos.x >= rect.x && pos.x <= rect.x + rect.width &&
+        //         pos.y >= rect.y && pos.y <= rect.y + rect.height;
+        // }
+
+        // function addEvents() {
+
+        //     // Helper: Get mouse position
+        //     function getMousePos(evt) {
+        //         const rectCanvas = canvas.getBoundingClientRect();
+        //         return {
+        //             x: evt.clientX - rectCanvas.left,
+        //             y: evt.clientY - rectCanvas.top
+        //         };
+        //     }
+
+        //     // Mouse down
+        //     canvas.addEventListener('mousedown', function (evt) {
+        //         const mousePos = getMousePos(evt);
+
+        //         rectangles.forEach(rect => {
+        //             // Check gizmos first
+        //             getGizmos(rect).forEach(gizmo => {
+        //                 if (isInsideGizmo(mousePos, gizmo)) {
+        //                     resizingRect = rect;
+        //                     resizingGizmo = gizmo.name;
+        //                     console.log('Started resizing:', gizmo.name);
+        //                 }
+        //             });
+
+        //             // Check body if not resizing
+        //             if (!resizingRect && isInsideRect(mousePos, rect)) {
+        //                 draggingRect = rect;
+        //                 offsetX = mousePos.x - rect.x;
+        //                 offsetY = mousePos.y - rect.y;
+        //                 console.log('Started dragging');
+        //             }
+        //         });
+        //     });
+
+        //     // Mouse move
+        //     canvas.addEventListener('mousemove', function (evt) {
+        //         const mousePos = getMousePos(evt);
+        //         let hovering = false;
+        //         hoveredRect = null; // Reset
+
+        //         rectangles.forEach(rect => {
+        //             getGizmos(rect).forEach(gizmo => {
+        //                 if (isInsideGizmo(mousePos, gizmo)) {
+        //                     canvas.style.cursor = getCursorForGizmo(gizmo.name);
+        //                     hovering = true;
+        //                     hoveredRect = rect;
+        //                 }
+        //             });
+
+        //             if (!hovering && isInsideRect(mousePos, rect)) {
+        //                 canvas.style.cursor = 'move';
+        //                 hovering = true;
+        //                 hoveredRect = rect;
+        //             }
+        //         });
+
+        //         if (!hovering) {
+        //             canvas.style.cursor = 'default';
+        //         }
+
+        //         // Move/Resize logic
+        //         if (resizingRect) {
+        //             resizeRectangle(resizingRect, resizingGizmo, mousePos);
+        //             drawRectangles();
+        //         } else if (draggingRect) {
+        //             draggingRect.x = mousePos.x - offsetX;
+        //             draggingRect.y = mousePos.y - offsetY;
+        //             drawRectangles();
+        //         } else {
+        //             drawRectangles(); // <- Redraw anyway because hover state might change
+        //         }
+        //     });
+
+        //     // Mouse up
+        //     canvas.addEventListener('mouseup', function (evt) {
+        //         draggingRect = null;
+        //         resizingRect = null;
+        //         resizingGizmo = null;
+        //     });
+
+        //     // Mouse leave (in case user drags outside canvas)
+        //     canvas.addEventListener('mouseleave', function (evt) {
+        //         draggingRect = null;
+        //         resizingRect = null;
+        //         resizingGizmo = null;
+        //     });
+
+        //     // Mouse move for cursor styling
+        //     canvas.addEventListener('mousemove', function (evt) {
+        //         const mousePos = getMousePos(evt);
+        //         let hovering = false;
+
+        //         rectangles.forEach(rect => {
+        //             getGizmos(rect).forEach(gizmo => {
+        //                 if (isInsideGizmo(mousePos, gizmo)) {
+        //                     canvas.style.cursor = getCursorForGizmo(gizmo.name);
+        //                     hovering = true;
+        //                 }
+        //             });
+
+        //             if (!hovering && isInsideRect(mousePos, rect)) {
+        //                 canvas.style.cursor = 'move';
+        //                 hovering = true;
+        //             }
+        //         });
+
+        //         if (!hovering) {
+        //             canvas.style.cursor = 'default';
+        //         }
+
+        //         // If actually dragging/resizing, move the object
+        //         if (resizingRect) {
+        //             resizeRectangle(resizingRect, resizingGizmo, mousePos);
+        //             drawRectangles();
+        //         } else if (draggingRect) {
+        //             draggingRect.x = mousePos.x - offsetX;
+        //             draggingRect.y = mousePos.y - offsetY;
+        //             drawRectangles();
+        //         }
+        //     });
+        // }
+
+
+        // addEvents();
+
+
+        // // gizmo resizing based on gizmo name
+        // function resizeRectangle(rect, gizmoName, mousePos) {
+        //     switch (gizmoName) {
+        //         case 'top-left':
+        //             rect.width += rect.x - mousePos.x;
+        //             rect.height += rect.y - mousePos.y;
+        //             rect.x = mousePos.x;
+        //             rect.y = mousePos.y;
+        //             break;
+        //         case 'top-middle':
+        //             rect.height += rect.y - mousePos.y;
+        //             rect.y = mousePos.y;
+        //             break;
+        //         case 'top-right':
+        //             rect.width = mousePos.x - rect.x;
+        //             rect.height += rect.y - mousePos.y;
+        //             rect.y = mousePos.y;
+        //             break;
+        //         case 'right-middle':
+        //             rect.width = mousePos.x - rect.x;
+        //             break;
+        //         case 'bottom-right':
+        //             rect.width = mousePos.x - rect.x;
+        //             rect.height = mousePos.y - rect.y;
+        //             break;
+        //         case 'bottom-middle':
+        //             rect.height = mousePos.y - rect.y;
+        //             break;
+        //         case 'bottom-left':
+        //             rect.width += rect.x - mousePos.x;
+        //             rect.height = mousePos.y - rect.y;
+        //             rect.x = mousePos.x;
+        //             break;
+        //         case 'left-middle':
+        //             rect.width += rect.x - mousePos.x;
+        //             rect.x = mousePos.x;
+        //             break;
+        //     }
+        // }
+
+        // Decide cursor style based on gizmo name
+        // function getCursorForGizmo(gizmoName) {
+        //     switch (gizmoName) {
+        //         case 'top-left':
+        //         case 'bottom-right':
+        //             return 'nwse-resize';
+        //         case 'top-right':
+        //         case 'bottom-left':
+        //             return 'nesw-resize';
+        //         case 'top-middle':
+        //         case 'bottom-middle':
+        //             return 'ns-resize';
+        //         case 'left-middle':
+        //         case 'right-middle':
+        //             return 'ew-resize';
+        //         default:
+        //             return 'default';
+        //     }
+        // }
+
+    </script>
+</body>
+
+</html>

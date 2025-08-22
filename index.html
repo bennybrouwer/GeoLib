@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoLib - Bounds Study</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/debugger.css">
+    <link rel="stylesheet" href="css/settings.css">
+</head>
+
+<body>
+    <p>
+        GeoLib: a Mathematical / Geometry approach to Canvas Graphics </br>
+        (Although Bounds are merely a rectangle in my GeoLib study, they are a separate addition to the GeoMath and
+        GeoDisp lines.)</br>
+        <button class="menu btnToggleDialog" id="btnToggleDebugger">Debugger</button>
+        <button class="menu btnToggleDialog" id="btnTogglePD">Settings</button>
+    </p>
+    <hr>
+    <!--  -->
+    <dialog class="dialog" id="dlgDebug">
+        <div id="dlgDebugHeader">
+            Debugger
+            <span class="btnCloseDialog" id="btnCloseDebugger">&times;</span>
+            <!-- <button onclick="(e) => {debug.clear()};">clear</button> -->
+            <!-- <button onclick="clearWindow()">clear</button> -->
+            <!-- <button onclick="debug.clear()">clear</button> -->
+        </div>
+        <div id="dlgDebugContents">
+            <div id="dbgMouseLog">
+                <p id="mouseDetails">Mouse details go here</p>
+            </div>
+            <fieldset id="dbgLogFields">
+                <legend for="dbgLogFields">
+                    Log:
+                    <button onclick="debug.clear()">clear</button>
+                </legend>
+                <textarea name="log" id="dbgLog" rows="5">
+                </textarea>
+            </fieldset>
+        </div>
+    </dialog>
+    <dialog id="dlgPD">
+        <div id="dlgPDHeader">
+            PD
+            <span class="btnCloseDialog" id="btnClosePD">&times;</span>
+        </div>
+        <div id="dlgPDContents">
+
+            <hr>
+            <div id="designProps">
+                <p>(Design) Properties:</p>
+                <br />
+                <fieldset>
+                    <legend>Draw Bounds:</legend>
+                    <div>
+                        <input type="checkbox" id="boundsOuter" name="boundsOuter">
+                        <label for="boundsOuter">Outer</label>
+                        <input type="checkbox" checked id="boundsCentered" name="boundsCentered">
+                        <label for="boundsCentered">Centered</label>
+                        <input type="checkbox" id="boundsInner" name="boundsInner">
+                        <label for="boundsInner">(Inner)</label>
+                    </div>
+                    <label for="gizmoSizeSlider">Gizmo Size:</label>
+                    <input type="range" min="0" max="20" step="2" value="4" name="gizmoTest" id="gizmoSizeSlider">
+                    <span id="gizmoSizeValue">6</span>
+                </fieldset>
+            </div>
+            <hr>
+            <br><br>
+            <textarea rows="1">
+                (for resizing --- please solve)
+            </textarea>
+        </div>
+    </dialog>
+    <!--  -->
+    <div id="container">
+        <canvas id="myCanvas"></canvas>
+        <div id="sliders">
+            <!-- <script>
+            fetch('./html/sliders.html')
+                .then(res => {
+                    if (res.ok) {
+                        return res.text();
+                    }
+                })
+                .then(htmlSnippet => {
+                    document.querySelector("#sliders").innerHTML = htmlSnippet;
+                });
+        </script> -->
+            <fieldset id="sliders1">
+                <legend>Display Examples:</legend>
+                <!-- use related variables in globals.js -->
+                <input type="checkbox" id="pointDisp" checked="1" oninput="updatePointDisp(this.checked)" />
+                <label for="PointSize">Points, count:</label>
+                <br>
+                <input id="pointCount" type="range" min="0" max="40" step="2" value="20" oninput="updatePointCount(this.value)" />
+                <br>
+
+                <input type="checkbox" id="outerBounds" checked="1"
+                oninput="updateOuterBoundsChecked(this.checked)" />
+                <label for="outerBounds">Outer Bounds</label>
+                <br>
+                <input type="checkbox" id="centeredBounds" checked="1"
+                oninput="updateCenteredBoundsChecked(this.checked)" />
+                <label for="centeredBounds">Centered Bounds</label>
+                <br>
+
+                <input type="checkbox" id="path" checked="1"
+                oninput="updatePathChecked(this.checked)" />
+                <label for="path">Path</label>
+                <br>
+
+                <input type="checkbox" id="handleDisp" checked="1"
+                oninput="updateHandleDisp(this.checked)" />
+                <label for="handleSize">Handles, size:</label>
+                <br>
+                <input id="handleSize" type="range" min="0" max="10" step="1" oninput="updateHandleSize(this.value)" />
+                <br>
+
+                <input type="checkbox" id="average" checked="1"
+                oninput="updateAverageChecked(this.checked)" />
+                <label for="average">Average (math. center)</label>
+                <script>
+                    function updatePointDisp(value) {
+                        PA.display = value;
+                        refresh(true);
+                    }
+                    function updatePointCount(value) {
+                        PA.generateRandom(value);
+                        refresh(true);
+                    }
+                    function updateOuterBoundsChecked(value) {
+                        boundsUI.data.outer = value;
+                        refresh(true);
+                    }
+                    function updateCenteredBoundsChecked(value) {
+                        boundsUI.data.centered = value;
+                        refresh(true);
+                    }
+                    function updatePathChecked(value) {
+                        boundsUI.data.path = value;
+                        refresh(true);
+                    }
+                    function updateHandleDisp(value) {
+                        console.log(value);
+                        boundsUI.data.handleDisp = value;
+                        console.log(boundsUI.data.handleDisp);
+                        refresh(true);
+                    }
+                    function updateHandleSize(value) {
+                        boundsUI.data.handleSize = value;
+                        refresh(true);
+                    }
+                    function updateAverageChecked(value) {
+                        boundsUI.data.average = value;
+                        refresh(true);
+                    }
+                </script>
+            </fieldset>
+            <fieldset id="mouseDisp">
+                <legend>Mouse log:</legend>
+                <div id="inCanvas">
+                    (hover canvas)
+                </div>
+            </fieldset>
+        </div>
+    </div>
+    <script src="js/globals.js"></script>
+    <script src="js/Mouse.js"></script>
+    <script src="js/dialogs/Dialog.js"></script>
+    <script src="js/dialogs/DebugDialog.js"></script>
+    <!-- <script src="js/dialogs/DesignPropertiesDialog.js"></script> -->
+    <!-- <script src="js/popDebugger.js"></script> -->
+    <!-- <script src="js/popSettings.js"></script> -->
+    <script src="js/Point.js"></script>
+    <script src="js/Handle.js"></script>
+    <script src="js/Bounds.js"></script>
+    <script src="main.js"></script>
+</body>
+
+</html>

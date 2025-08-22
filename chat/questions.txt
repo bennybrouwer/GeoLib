@@ -1,0 +1,1 @@
+Hi chat, after programming a rectangle on a html canvas in javascript, how do I get the coordinates of the rect when I move the mouse over it, or when I click it ?

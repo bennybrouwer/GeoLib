@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mouse Handling</title>
+</head>
+
+<body>
+    <h2>ChatGPT suggestions for handling mouse events</h2>
+    <h3>Then converted to CanvasMouse class</h3>
+    <hr>
+
+    <canvas id="myCanvas" width="600" height="500" style="border:1px solid black;"></canvas>
+
+    <script src="CanvasMouse.js"></script>
+
+    <script>
+        const canvas = document.getElementById('myCanvas');
+
+        const ctx = canvas.getContext('2d');
+
+        const HANDLE_SIZE = 16; // size of anchor squares
+
+        const rectangles = [
+            { x: 100, y: 100, width: 150, height: 320, selected: false, color: 'lightblue' },
+            { x: 200, y: 200, width: 250, height: 220, selected: false, color: 'lightgreen' },
+            { x: 300, y: 300, width: 350, height: 120, selected: false, color: 'orange' }
+        ];
+
+        const mouse = new CanvasMouse(canvas, rectangles);
+        mouse.drawShapes();
+    </script>
+
+</body>
+
+</html>

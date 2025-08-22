@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mouse Handling</title>
+</head>
+
+<body>
+    <h2>ChatGPT suggestions for handling mouse events</h2>
+    <hr>
+
+    <canvas id="myCanvas" width="600" height="500" style="border:1px solid black;"></canvas>
+
+    <script src="CanvasMouse.js"></script>
+
+    <script>
+        const canvas = document.getElementById('myCanvas');
+        
+        const ctx = canvas.getContext('2d');
+        
+        const HANDLE_SIZE = 16; // size of anchor squares
+        
+        const rectangles = [
+            { x: 100, y: 100, width: 150, height: 320, color: 'lightblue' },
+            { x: 200, y: 200, width: 250, height: 220, color: 'lightgreen' },
+            { x: 300, y: 300, width: 350, height: 120, color: 'orange' }
+        ];
+        
+        const mouse = new CanvasMouse(canvas);
+
+        // Draw rectangle with handles
+        function drawRectangles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            rectangles.forEach(rect => {
+                // Draw rectangle
+                ctx.fillStyle = rect.color;
+                ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+
+                // Draw resize handles
+                ctx.fillStyle = 'black';
+                mouse.getHandles(rect).forEach(handle => {
+                    ctx.fillRect(handle.x, handle.y, HANDLE_SIZE, HANDLE_SIZE);
+                });
+            });
+        }
+
+        drawRectangles();
+    </script>
+
+</body>
+
+</html>
